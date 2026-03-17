@@ -1,0 +1,545 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F7F5F2;--surface:#FFFFFF;--surface2:#F0EDE8;
+  --text:#1A1814;--muted:#8A8580;--border:#E4E0D8;
+  --accent:#C84B2F;--accent2:#2D6A4F;--accent3:#1B4D8E;
+  --warn:#C17E1A;
+  --ff-display:'Instrument Serif',serif;
+  --ff-body:'DM Sans',sans-serif;
+}
+body{font-family:var(--ff-body);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+
+.sidebar{background:var(--text);color:#fff;padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.logo-mark{display:flex;align-items:center;gap:10px}
+.logo-icon{width:28px;height:28px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:14px;height:14px;fill:#fff}
+.logo-name{font-size:14px;font-weight:500;letter-spacing:-0.2px}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+
+.nav{padding:20px 0;flex:1}
+.nav-section{padding:0 16px;margin-bottom:6px}
+.nav-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:0 8px;margin-bottom:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.5);font-size:12.5px;transition:all .15s}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.85)}
+.nav-item.active{background:rgba(255,255,255,0.1);color:#fff}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:9px;font-weight:500;padding:2px 6px;border-radius:10px}
+
+.sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,0.08)}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:rgba(255,255,255,0.7);flex-shrink:0}
+.user-name{font-size:12px;font-weight:500;color:rgba(255,255,255,0.8)}
+.user-role{font-size:10px;color:rgba(255,255,255,0.3)}
+
+.main{background:var(--bg);overflow-y:auto}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.topbar-left{display:flex;flex-direction:column}
+.page-title{font-family:var(--ff-display);font-size:20px;font-style:italic;color:var(--text);line-height:1}
+.page-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.date-pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:11px;color:var(--muted)}
+.btn-export{background:var(--text);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:12px;cursor:pointer;font-family:var(--ff-body)}
+
+.content{padding:28px 32px;display:flex;flex-direction:column;gap:24px}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;cursor:default;transition:border-color .2s}
+.kpi:hover{border-color:rgba(0,0,0,0.2)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.kpi.k1::before{background:var(--accent)}
+.kpi.k2::before{background:var(--accent3)}
+.kpi.k3::before{background:var(--accent2)}
+.kpi.k4::before{background:var(--warn)}
+.kpi-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.kpi-val{font-family:var(--ff-display);font-size:36px;font-style:italic;line-height:1;letter-spacing:-1px}
+.kpi.k1 .kpi-val{color:var(--accent)}
+.kpi.k2 .kpi-val{color:var(--accent3)}
+.kpi.k3 .kpi-val{color:var(--accent2)}
+.kpi.k4 .kpi-val{color:var(--warn)}
+.kpi-foot{font-size:11px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:4px}
+.kpi-tag{font-size:9px;padding:2px 7px;border-radius:10px;font-weight:500}
+.tag-red{background:#FBEAEA;color:var(--accent)}
+.tag-green{background:#E8F5EF;color:var(--accent2)}
+.tag-blue{background:#E8EEF7;color:var(--accent3)}
+.tag-warn{background:#FBF3E4;color:var(--warn)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-21{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.grid-12{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.card-title{font-size:13px;font-weight:500;color:var(--text)}
+.card-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.card-badge{font-size:10px;padding:3px 10px;border-radius:10px;white-space:nowrap}
+
+.bar-list{display:flex;flex-direction:column;gap:13px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px}
+.bar-name{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{background:var(--surface2);border-radius:4px;height:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.bar-pct{font-size:12px;font-weight:500;text-align:right}
+
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.legend-list{flex:1;display:flex;flex-direction:column;gap:10px}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.legend-name{flex:1;color:var(--muted)}
+.legend-n{font-weight:500;color:var(--text)}
+.legend-pct{font-size:10px;color:var(--muted)}
+
+.motivo-list{display:flex;flex-direction:column;gap:8px}
+.motivo{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--surface2);border-radius:10px}
+.motivo-n{font-family:var(--ff-display);font-size:22px;font-style:italic;color:var(--border);width:24px;flex-shrink:0;line-height:1}
+.motivo-txt{flex:1;font-size:11.5px;line-height:1.4;color:var(--text)}
+.motivo-count{font-weight:500;font-size:15px;color:var(--accent)}
+
+.segment-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg-card{background:var(--surface2);border-radius:12px;padding:14px}
+.seg-title{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.seg-val{font-family:var(--ff-display);font-size:28px;font-style:italic;line-height:1}
+.seg-sub{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+.insight-strip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.insight{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.insight-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.insight-icon svg{width:16px;height:16px}
+.insight-head{font-size:12px;font-weight:500}
+.insight-body{font-size:11px;color:var(--muted);line-height:1.5}
+.insight-cta{font-size:11px;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:2px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:400;padding:0 12px 10px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.risk-pill{padding:3px 9px;border-radius:10px;font-size:10px;font-weight:500}
+.risk-alto{background:#FBEAEA;color:var(--accent)}
+.risk-medio{background:#FBF3E4;color:var(--warn)}
+.risk-baixo{background:#E8F5EF;color:var(--accent2)}
+.prob-bar-wrap{display:flex;align-items:center;gap:8px}
+.prob-bar-bg{flex:1;background:var(--surface2);border-radius:3px;height:5px;overflow:hidden}
+.prob-bar-fill{height:100%;border-radius:3px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.kpi{animation:fadeIn .4s both}
+.kpi:nth-child(1){animation-delay:.05s}
+.kpi:nth-child(2){animation-delay:.1s}
+.kpi:nth-child(3){animation-delay:.15s}
+.kpi:nth-child(4){animation-delay:.2s}
+.card{animation:fadeIn .45s both;animation-delay:.25s}
+</style>
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 3"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">Telecom CX</div>
+          <div class="logo-sub">Analytics</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Visão Geral</div>
+        <div class="nav-item active">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+          Dashboard
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zM7 4h2v5H7V4zm0 6h2v2H7v-2z"/></svg>
+          Análise de Churn
+          <span class="nav-badge">26%</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 12l3-4 3 2.5L11 5l3 7H2z"/></svg>
+          Receita
+        </div>
+      </div>
+      <div class="nav-section" style="margin-top:16px">
+        <div class="nav-label">Modelos</div>
+        <div class="nav-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.22 3.22l1.42 1.42M11.36 11.36l1.42 1.42M3.22 12.78l1.42-1.42M11.36 4.64l1.42-1.42"/></svg>
+          Previsão ML
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 13L5 7l3 3 2-4 5 7H1z"/></svg>
+          Segmentação
+        </div>
+      </div>
+      <div class="nav-section" style="margin-top:16px">
+        <div class="nav-label">Operações</div>
+        <div class="nav-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.134 1 1 4.134 1 8s3.134 7 7 7 7-3.134 7-7-3.134-7-7-7zm0 2a5 5 0 110 10A5 5 0 018 3z"/></svg>
+          Clientes
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1V3a1 1 0 00-1-1zM7 5h5v1H7V5zm0 2.5h5v1H7v-1zM4 5h2v4H4V5zm3 5h5v1H7v-1zm-3 0h2v1H4v-1z"/></svg>
+          Relatórios
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">AN</div>
+        <div>
+          <div class="user-name">Ana Neves</div>
+          <div class="user-role">Head of CX</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="page-title">Retenção de Clientes</div>
+        <div class="page-sub">7.043 clientes · Base completa · Q1 2025</div>
+      </div>
+      <div class="topbar-right">
+        <div class="date-pill">Jan – Mar 2025</div>
+        <button class="btn-export">Exportar ↗</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi k1">
+          <div class="kpi-label">Taxa de Churn</div>
+          <div class="kpi-val">26,5%</div>
+          <div class="kpi-foot"><span class="kpi-tag tag-red">▲ alto</span> 1.869 cancelamentos</div>
+        </div>
+        <div class="kpi k2">
+          <div class="kpi-label">ROC-AUC Modelo</div>
+          <div class="kpi-val">0,90</div>
+          <div class="kpi-foot"><span class="kpi-tag tag-blue">Gradient Boost</span> 5-fold CV</div>
+        </div>
+        <div class="kpi k3">
+          <div class="kpi-label">Receita em Risco</div>
+          <div class="kpi-val">R$3,7M</div>
+          <div class="kpi-foot"><span class="kpi-tag tag-red">17,2%</span> da receita total</div>
+        </div>
+        <div class="kpi k4">
+          <div class="kpi-label">Custo Médio / Churned</div>
+          <div class="kpi-val">R$73</div>
+          <div class="kpi-foot"><span class="kpi-tag tag-warn">+18%</span> vs retidos (R$62)</div>
+        </div>
+      </div>
+
+      <!-- Row 1: Contrato + Donut -->
+      <div class="grid-21">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Churn por tipo de contrato</div>
+              <div class="card-desc">Clientes mensais têm risco 18× maior</div>
+            </div>
+            <span class="card-badge" style="background:#FBEAEA;color:var(--accent)">Maior alavanca</span>
+          </div>
+          <div class="bar-list">
+            <div class="bar-row">
+              <div class="bar-name">Mês a Mês</div>
+              <div class="bar-track"><div class="bar-fill" style="width:45.8%;background:var(--accent)"></div></div>
+              <div class="bar-pct" style="color:var(--accent)">45,8%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-name">Um Ano</div>
+              <div class="bar-track"><div class="bar-fill" style="width:10.7%;background:var(--warn)"></div></div>
+              <div class="bar-pct" style="color:var(--warn)">10,7%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-name">Dois Anos</div>
+              <div class="bar-track"><div class="bar-fill" style="width:2.5%;background:var(--accent2)"></div></div>
+              <div class="bar-pct" style="color:var(--accent2)">2,5%</div>
+            </div>
+          </div>
+          <div style="margin-top:18px;background:var(--surface2);border-radius:10px;padding:12px 14px">
+            <div style="font-size:11px;color:var(--muted);line-height:1.6">Migrar apenas <strong style="color:var(--text)">10%</strong> dos clientes mensais para contratos anuais reduziria o churn em <strong style="color:var(--accent2)">~360 cancelamentos/ano</strong>.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Categorias de churn</div>
+              <div class="card-desc">1.869 cancelamentos classificados</div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <div style="width:130px;height:130px;flex-shrink:0;position:relative">
+              <canvas id="donutCat"></canvas>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
+                <div style="font-family:var(--ff-display);font-size:22px;font-style:italic;color:var(--text)">1.869</div>
+                <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">total</div>
+              </div>
+            </div>
+            <div class="legend-list">
+              <div class="legend-row"><div class="legend-dot" style="background:#C84B2F"></div><div class="legend-name">Concorrente</div><div class="legend-n">841</div><div class="legend-pct">45%</div></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#C17E1A"></div><div class="legend-name">Insatisfação</div><div class="legend-n">321</div><div class="legend-pct">17%</div></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#1B4D8E"></div><div class="legend-name">Atitude</div><div class="legend-n">314</div><div class="legend-pct">17%</div></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#2D6A4F"></div><div class="legend-name">Preço</div><div class="legend-n">211</div><div class="legend-pct">11%</div></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#B4B2A9"></div><div class="legend-name">Outro</div><div class="legend-n">182</div><div class="legend-pct">10%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Internet bar + Motivos -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Churn por internet & oferta</div>
+              <div class="card-desc">Paradoxo: produto premium lidera cancelamentos</div>
+            </div>
+          </div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Por tipo de internet</div>
+            <div class="bar-list">
+              <div class="bar-row"><div class="bar-name">Fibra Ótica</div><div class="bar-track"><div class="bar-fill" style="width:40.7%;background:var(--accent)"></div></div><div class="bar-pct" style="color:var(--accent)">40,7%</div></div>
+              <div class="bar-row"><div class="bar-name">Cabo</div><div class="bar-track"><div class="bar-fill" style="width:25.7%;background:var(--warn)"></div></div><div class="bar-pct" style="color:var(--warn)">25,7%</div></div>
+              <div class="bar-row"><div class="bar-name">DSL</div><div class="bar-track"><div class="bar-fill" style="width:18.6%;background:var(--accent3)"></div></div><div class="bar-pct" style="color:var(--accent3)">18,6%</div></div>
+              <div class="bar-row"><div class="bar-name">Sem internet</div><div class="bar-track"><div class="bar-fill" style="width:7.4%;background:var(--accent2)"></div></div><div class="bar-pct" style="color:var(--accent2)">7,4%</div></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:14px">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Por oferta comercial</div>
+            <div class="bar-list">
+              <div class="bar-row"><div class="bar-name" style="color:var(--accent);font-weight:500">Oferta E ⚠</div><div class="bar-track"><div class="bar-fill" style="width:52.9%;background:var(--accent)"></div></div><div class="bar-pct" style="color:var(--accent)">52,9%</div></div>
+              <div class="bar-row"><div class="bar-name">Oferta D</div><div class="bar-track"><div class="bar-fill" style="width:26.7%;background:var(--warn)"></div></div><div class="bar-pct" style="color:var(--warn)">26,7%</div></div>
+              <div class="bar-row"><div class="bar-name">Oferta A ✓</div><div class="bar-track"><div class="bar-fill" style="width:6.7%;background:var(--accent2)"></div></div><div class="bar-pct" style="color:var(--accent2)">6,7%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Top motivos de cancelamento</div>
+              <div class="card-desc">O que os clientes dizem ao sair</div>
+            </div>
+          </div>
+          <div class="motivo-list">
+            <div class="motivo"><div class="motivo-n">1</div><div class="motivo-txt">Concorrente tinha dispositivos melhores</div><div class="motivo-count">313</div></div>
+            <div class="motivo"><div class="motivo-n">2</div><div class="motivo-txt">Concorrente fez oferta melhor</div><div class="motivo-count">311</div></div>
+            <div class="motivo"><div class="motivo-n">3</div><div class="motivo-txt">Atitude da pessoa de suporte</div><div class="motivo-count">220</div></div>
+            <div class="motivo"><div class="motivo-n">4</div><div class="motivo-txt">Concorrente ofereceu mais dados</div><div class="motivo-count">117</div></div>
+            <div class="motivo"><div class="motivo-n">5</div><div class="motivo-txt">Concorrente: maiores velocidades</div><div class="motivo-count">100</div></div>
+            <div class="motivo"><div class="motivo-n">6</div><div class="motivo-txt">Preço muito alto</div><div class="motivo-count">78</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Feature importance + Segmentos risco -->
+      <div class="grid-12">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Segmentos de risco</div>
+              <div class="card-desc">Churn por faixa etária & pagamento</div>
+            </div>
+          </div>
+          <div class="segment-grid">
+            <div class="seg-card">
+              <div class="seg-title">61+ anos</div>
+              <div class="seg-val" style="color:var(--accent)">36,5%</div>
+              <div class="seg-sub">Grupo mais vulnerável</div>
+            </div>
+            <div class="seg-card">
+              <div class="seg-title">Cheque enviado</div>
+              <div class="seg-val" style="color:var(--accent)">36,9%</div>
+              <div class="seg-sub">Pagamento de maior risco</div>
+            </div>
+            <div class="seg-card">
+              <div class="seg-title">Cartão crédito</div>
+              <div class="seg-val" style="color:var(--accent2)">14,5%</div>
+              <div class="seg-sub">Menor churn</div>
+            </div>
+            <div class="seg-card">
+              <div class="seg-title">19–30 anos</div>
+              <div class="seg-val" style="color:var(--accent3)">22,4%</div>
+              <div class="seg-sub">Mais estáveis</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;font-size:11px">
+            <div style="flex:1;background:var(--surface2);border-radius:10px;padding:10px 12px;text-align:center">
+              <div style="font-family:var(--ff-display);font-size:24px;font-style:italic;color:var(--accent2)">41</div>
+              <div style="color:var(--muted)">meses — retidos</div>
+            </div>
+            <div style="flex:1;background:var(--surface2);border-radius:10px;padding:10px 12px;text-align:center">
+              <div style="font-family:var(--ff-display);font-size:24px;font-style:italic;color:var(--accent)">18</div>
+              <div style="color:var(--muted)">meses — churned</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Importância das variáveis (Permutation)</div>
+              <div class="card-desc">Queda no ROC-AUC ao remover a feature</div>
+            </div>
+            <span class="card-badge" style="background:#E8EEF7;color:var(--accent3)">Modelo ML</span>
+          </div>
+          <div style="position:relative;width:100%;height:220px">
+            <canvas id="featChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 4: Clientes em risco -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Clientes de maior risco — amostra de monitoramento</div>
+            <div class="card-desc">Ordenados por probabilidade de churn prevista pelo modelo</div>
+          </div>
+          <span class="card-badge" style="background:#FBEAEA;color:var(--accent)">Ação imediata</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Contrato</th>
+                <th>Internet</th>
+                <th>Meses</th>
+                <th>Custo/mês</th>
+                <th>Prob. Churn</th>
+                <th>Risco</th>
+              </tr>
+            </thead>
+            <tbody id="riskTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div class="insight-strip">
+        <div class="insight">
+          <div class="insight-icon" style="background:#FBEAEA">
+            <svg viewBox="0 0 16 16" fill="var(--accent)"><path d="M8 1L1 13h14L8 1zm0 3l4.5 8h-9L8 4z"/></svg>
+          </div>
+          <div class="insight-head">Redesenhar Oferta E</div>
+          <div class="insight-body">Churn de 52,9% — o pior da base. Rever pricing, benefícios e posicionamento antes do próximo ciclo comercial.</div>
+          <a class="insight-cta" style="color:var(--accent)" onclick="sendPrompt('Quais mudanças devo fazer na Oferta E para reduzir o churn de 52,9%?')">Ver recomendações ↗</a>
+        </div>
+        <div class="insight">
+          <div class="insight-icon" style="background:#E8F5EF">
+            <svg viewBox="0 0 16 16" fill="var(--accent2)"><path d="M2 12l3.5-4.5 3 2.5L12 4l2 8H2z"/></svg>
+          </div>
+          <div class="insight-head">Converter contratos mensais</div>
+          <div class="insight-body">Migrar 10% dos clientes mensais para planos anuais economiza ~R$360k/ano em receita. ROI imediato com incentivos de desconto.</div>
+          <a class="insight-cta" style="color:var(--accent2)" onclick="sendPrompt('Como criar uma campanha para migrar clientes do plano mensal para o anual?')">Criar campanha ↗</a>
+        </div>
+        <div class="insight">
+          <div class="insight-icon" style="background:#E8EEF7">
+            <svg viewBox="0 0 16 16" fill="var(--accent3)"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+          </div>
+          <div class="insight-head">Treinar equipe de suporte</div>
+          <div class="insight-body">534 cancelamentos por "atitude" do suporte. NPS por atendimento e treinamento focado em retenção ativa reduz essa categoria.</div>
+          <a class="insight-cta" style="color:var(--accent3)" onclick="sendPrompt('Quais práticas de atendimento ao cliente reduzem churn por insatisfação com suporte?')">Explorar práticas ↗</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const ACCENT='#C84B2F',WARN='#C17E1A',BLUE='#1B4D8E',GREEN='#2D6A4F',GRAY='#B4B2A9';
+
+new Chart(document.getElementById('donutCat'),{
+  type:'doughnut',
+  data:{
+    datasets:[{
+      data:[841,321,314,211,182],
+      backgroundColor:[ACCENT,WARN,BLUE,GREEN,GRAY],
+      borderColor:'#fff',borderWidth:2,hoverOffset:4
+    }]
+  },
+  options:{
+    cutout:'72%',
+    plugins:{legend:{display:false},tooltip:{
+      callbacks:{label:c=>` ${c.parsed} clientes`}
+    }},
+    animation:{duration:800}
+  }
+});
+
+const featLabels=['Contrato','Nº Indicações','Nº Dependentes','Custo Mensal','Idade','Meses Contrato','Sup. Técnico','Seg. Online','Pagamento','Streaming'];
+const featVals=[11.7,7.4,2.5,2.0,1.7,0.84,0.49,0.47,0.41,0.34];
+const featColors=featVals.map(v=>v>5?ACCENT:v>1.5?WARN:BLUE);
+
+new Chart(document.getElementById('featChart'),{
+  type:'bar',
+  data:{
+    labels:featLabels,
+    datasets:[{
+      data:featVals,
+      backgroundColor:featColors,
+      borderRadius:4,borderSkipped:false
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{
+      callbacks:{label:c=>` ${c.parsed.x.toFixed(2)} importância`}
+    }},
+    scales:{
+      x:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#8A8580',font:{size:10}}},
+      y:{grid:{display:false},ticks:{color:'#8A8580',font:{size:10}}}
+    },
+    animation:{duration:900,delay:300}
+  }
+});
+
+const riskData=[
+  {id:'0004-TLHLJ',contrato:'Mês a Mês',internet:'Fibra Ótica',meses:4,custo:73.9,prob:.91},
+  {id:'0013-EXCHZ',contrato:'Mês a Mês',internet:'Fibra Ótica',meses:3,custo:83.9,prob:.88},
+  {id:'0023-HGHWL',contrato:'Mês a Mês',internet:'Cabo',meses:1,custo:25.1,prob:.85},
+  {id:'0031-PVLZI',contrato:'Mês a Mês',internet:'Sem Internet',meses:4,custo:20.35,prob:.79},
+  {id:'0067-DKWBL',contrato:'Mês a Mês',internet:'DSL',meses:2,custo:49.25,prob:.76},
+  {id:'0021-IKXGC',contrato:'Um Ano',internet:'Fibra Ótica',meses:1,custo:72.1,prob:.61},
+  {id:'0011-IGKFF',contrato:'Mês a Mês',internet:'Fibra Ótica',meses:13,custo:98.0,prob:.58},
+];
+
+const tbody=document.getElementById('riskTable');
+riskData.forEach(r=>{
+  const pct=Math.round(r.prob*100);
+  const risco=r.prob>.75?['Alto','risk-alto']:r.prob>.5?['Médio','risk-medio']:['Baixo','risk-baixo'];
+  const barColor=r.prob>.75?ACCENT:r.prob>.5?WARN:GREEN;
+  tbody.innerHTML+=`<tr>
+    <td style="font-family:monospace;font-size:11px;color:#8A8580">${r.id}</td>
+    <td>${r.contrato}</td>
+    <td>${r.internet}</td>
+    <td style="text-align:center">${r.meses}</td>
+    <td>R$${r.custo.toFixed(0)}</td>
+    <td>
+      <div class="prob-bar-wrap">
+        <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span style="font-size:12px;font-weight:500;min-width:32px;text-align:right;color:${barColor}">${pct}%</span>
+      </div>
+    </td>
+    <td><span class="risk-pill ${risco[1]}">${risco[0]}</span></td>
+  </tr>`;
+});
+</script>

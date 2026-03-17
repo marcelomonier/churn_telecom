@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Clientes — Análise de Churn</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131c;
+    --surface2: #1c1c2a;
+    --border: rgba(255,255,255,0.07);
+    --accent: #e8ff47;
+    --accent2: #ff6b6b;
+    --accent3: #47c8ff;
+    --accent4: #b847ff;
+    --text: #f0f0f8;
+    --muted: #7a7a9a;
+    --card-radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    padding: 48px 48px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0a0a0f 0%, #12102a 100%);
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,255,71,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: 20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(71,200,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s forwards 0.1s;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    opacity: 0;
+    animation: fadeUp 0.7s forwards 0.2s;
+  }
+  h1 span { color: var(--accent); }
+  .header-sub {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 12px;
+    font-size: 15px;
+    opacity: 0;
+    animation: fadeUp 0.7s forwards 0.35s;
+  }
+
+  /* MAIN */
+  main {
+    padding: 40px 48px;
+    display: grid;
+    gap: 28px;
+  }
+
+  /* KPI ROW */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.6s forwards;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+  }
+  .kpi-card:nth-child(1) { animation-delay: 0.4s; }
+  .kpi-card:nth-child(1)::before { background: var(--accent); }
+  .kpi-card:nth-child(2) { animation-delay: 0.5s; }
+  .kpi-card:nth-child(2)::before { background: var(--accent2); }
+  .kpi-card:nth-child(3) { animation-delay: 0.6s; }
+  .kpi-card:nth-child(3)::before { background: var(--accent3); }
+  .kpi-card:nth-child(4) { animation-delay: 0.7s; }
+  .kpi-card:nth-child(4)::before { background: var(--accent4); }
+
+  .kpi-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+  .kpi-card:nth-child(1) .kpi-value { color: var(--accent); }
+  .kpi-card:nth-child(2) .kpi-value { color: var(--accent2); }
+  .kpi-card:nth-child(3) .kpi-value { color: var(--accent3); }
+  .kpi-card:nth-child(4) .kpi-value { color: var(--accent4); }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* GRID LAYOUTS */
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+  .row-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 28px; }
+  .row-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 28px; }
+
+  /* CHART CARDS */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 28px;
+    opacity: 0;
+    animation: fadeUp 0.6s forwards 0.8s;
+    position: relative;
+    overflow: hidden;
+  }
+  .chart-card::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(255,255,255,0.02) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .chart-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .chart-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-family: 'Lora', serif;
+    font-style: italic;
+  }
+
+  canvas { width: 100% !important; }
+
+  /* STORYTELLING CALLOUTS */
+  .callout {
+    background: linear-gradient(135deg, rgba(232,255,71,0.06) 0%, rgba(232,255,71,0.02) 100%);
+    border: 1px solid rgba(232,255,71,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--card-radius);
+    padding: 20px 24px;
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(240,240,248,0.85);
+  }
+  .callout.red {
+    background: linear-gradient(135deg, rgba(255,107,107,0.06) 0%, transparent 100%);
+    border-color: rgba(255,107,107,0.2);
+    border-left-color: var(--accent2);
+  }
+  .callout.blue {
+    background: linear-gradient(135deg, rgba(71,200,255,0.06) 0%, transparent 100%);
+    border-color: rgba(71,200,255,0.2);
+    border-left-color: var(--accent3);
+  }
+  .callout strong { color: var(--accent); }
+  .callout.red strong { color: var(--accent2); }
+  .callout.blue strong { color: var(--accent3); }
+
+  /* BAR CUSTOM */
+  .bar-list { display: flex; flex-direction: column; gap: 14px; }
+  .bar-item {}
+  .bar-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+  .bar-label { color: var(--muted); }
+  .bar-value { font-weight: 500; }
+  .bar-track { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+  /* DONUT CONTAINER */
+  .donut-wrap { display: flex; align-items: center; gap: 28px; }
+  .donut-legend { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { color: var(--muted); flex: 1; }
+  .legend-val { font-weight: 500; font-size: 13px; }
+
+  /* MOTIVO TABLE */
+  .motivo-list { display: flex; flex-direction: column; gap: 10px; }
+  .motivo-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .motivo-rank {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--border);
+    width: 28px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .motivo-text { flex: 1; font-size: 12px; line-height: 1.4; color: rgba(240,240,248,0.8); }
+  .motivo-count {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--accent2);
+  }
+
+  /* SECTION HEADER */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* NARRATIVE */
+  .narrative-strip {
+    background: var(--surface2);
+    border-radius: var(--card-radius);
+    padding: 32px 40px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    border: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.6s forwards 0.9s;
+  }
+  .narrative-item { }
+  .narrative-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1;
+  }
+  .narrative-item:nth-child(1) .narrative-num { color: var(--accent); }
+  .narrative-item:nth-child(2) .narrative-num { color: var(--accent2); }
+  .narrative-item:nth-child(3) .narrative-num { color: var(--accent3); }
+  .narrative-desc {
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .narrative-desc strong { color: var(--text); font-style: normal; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 1100px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .row-2, .row-3, .row-2-1, .row-1-2 { grid-template-columns: 1fr; }
+    .narrative-strip { grid-template-columns: 1fr; }
+    main { padding: 24px; }
+    header { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">// Análise de Churn · 7.043 Clientes · Telecom</div>
+  <h1>Por que nossos<br>clientes <span>vão embora?</span></h1>
+  <p class="header-sub">Um raio-x completo da base de clientes — padrões de evasão, receita em risco e os momentos críticos da jornada.</p>
+</header>
+
+<main>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">// Total de Clientes</div>
+      <div class="kpi-value">7.043</div>
+      <div class="kpi-sub">Base analisada</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">// Taxa de Churn</div>
+      <div class="kpi-value">26,5%</div>
+      <div class="kpi-sub">1.869 clientes perdidos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">// Receita em Risco</div>
+      <div class="kpi-value">R$3,7M</div>
+      <div class="kpi-sub">Perdida com cancelamentos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">// Custo Médio Churned</div>
+      <div class="kpi-value">R$73</div>
+      <div class="kpi-sub">vs R$62 dos que ficam</div>
+    </div>
+  </div>
+
+  <!-- Narrative strip -->
+  <div class="narrative-strip">
+    <div class="narrative-item">
+      <div class="narrative-num">45,8%</div>
+      <div class="narrative-desc">dos clientes <strong>mês a mês</strong> cancelam — quase metade. Contratos longos reduzem isso para <strong>2,5%</strong>.</div>
+    </div>
+    <div class="narrative-item">
+      <div class="narrative-num">40,7%</div>
+      <div class="narrative-desc">de churn em clientes com <strong>Fibra Ótica</strong> — o produto premium vira o maior gargalo de retenção.</div>
+    </div>
+    <div class="narrative-item">
+      <div class="narrative-num">45%</div>
+      <div class="narrative-desc">dos churners saíram por causa da <strong>concorrência</strong> — dispositivos melhores e ofertas mais agressivas lideram.</div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 1: Distribuição e Contratos -->
+  <div class="section-label">01 — Visão Geral da Base</div>
+  <div class="row-2">
+
+    <div class="chart-card">
+      <div class="chart-title">Distribuição de Status dos Clientes</div>
+      <div class="chart-desc">Permaneceu · Cancelou · Ingressou</div>
+      <div class="donut-wrap">
+        <div style="width:200px;height:200px;flex-shrink:0;">
+          <canvas id="donutStatus"></canvas>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#e8ff47"></div>
+            <span class="legend-label">Permaneceu</span>
+            <span class="legend-val">4.720 <span style="color:var(--muted);font-size:11px">(67%)</span></span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#ff6b6b"></div>
+            <span class="legend-label">Cancelou</span>
+            <span class="legend-val">1.869 <span style="color:var(--muted);font-size:11px">(26,5%)</span></span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#47c8ff"></div>
+            <span class="legend-label">Ingressou</span>
+            <span class="legend-val">454 <span style="color:var(--muted);font-size:11px">(6,4%)</span></span>
+          </div>
+          <div class="callout" style="margin-top:8px;padding:14px 16px;font-size:12px;">
+            <strong>Atenção:</strong> novos clientes (Ingressou) ainda têm tempo médio de apenas <strong>1,7 meses</strong> — o período mais crítico de engajamento inicial.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Churn por Tipo de Contrato</div>
+      <div class="chart-desc">O tipo de vínculo define o destino do cliente</div>
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Mês a Mês</span><span class="bar-value" style="color:var(--accent2)">45,8%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:45.8%;background:var(--accent2)"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Um Ano</span><span class="bar-value" style="color:#ffb347">10,7%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:10.7%;background:#ffb347"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Dois Anos</span><span class="bar-value" style="color:var(--accent)">2,5%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:2.5%;background:var(--accent)"></div></div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:20px;">
+        <strong>Insight crítico:</strong> clientes mês a mês têm churn <strong>18× maior</strong> que contratos de 2 anos. Migrar clientes para contratos anuais é a alavanca mais direta de retenção.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 2: Internet e Produto -->
+  <div class="section-label">02 — O Paradoxo da Fibra Ótica</div>
+  <div class="row-2">
+
+    <div class="chart-card">
+      <div class="chart-title">Churn por Tipo de Internet</div>
+      <div class="chart-desc">Quem usa o produto mais caro cancela mais</div>
+      <canvas id="barInternet" height="180"></canvas>
+      <div class="callout red">
+        <strong>Paradoxo:</strong> Fibra Ótica tem o <strong>maior churn (40,7%)</strong> — possivelmente por expectativas elevadas e custo mais alto. Investigar qualidade de serviço percebida é urgente.
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Churn por Oferta Comercial</div>
+      <div class="chart-desc">Nem toda oferta retém — a Oferta E precisa de revisão</div>
+      <canvas id="barOferta" height="180"></canvas>
+      <div class="callout">
+        <strong>Oferta E</strong> tem <strong>52,9% de churn</strong> — a pior da base. <strong>Oferta A</strong> é a campeã de retenção com apenas 6,7%. A estratégia comercial impacta diretamente a retenção.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 3: Motivos -->
+  <div class="section-label">03 — Por que eles vão embora?</div>
+  <div class="row-2-1">
+
+    <div class="chart-card">
+      <div class="chart-title">Top Motivos de Cancelamento</div>
+      <div class="chart-desc">O que os clientes dizem ao sair</div>
+      <div class="motivo-list">
+        <div class="motivo-item">
+          <div class="motivo-rank">01</div>
+          <div class="motivo-text">Concorrente tinha dispositivos melhores</div>
+          <div class="motivo-count">313</div>
+        </div>
+        <div class="motivo-item">
+          <div class="motivo-rank">02</div>
+          <div class="motivo-text">Concorrente fez oferta melhor</div>
+          <div class="motivo-count">311</div>
+        </div>
+        <div class="motivo-item">
+          <div class="motivo-rank">03</div>
+          <div class="motivo-text">Atitude da pessoa de suporte</div>
+          <div class="motivo-count">220</div>
+        </div>
+        <div class="motivo-item">
+          <div class="motivo-rank">04</div>
+          <div class="motivo-text">Não sei / Outro</div>
+          <div class="motivo-count">130</div>
+        </div>
+        <div class="motivo-item">
+          <div class="motivo-rank">05</div>
+          <div class="motivo-text">Concorrente ofereceu mais dados</div>
+          <div class="motivo-count">117</div>
+        </div>
+        <div class="motivo-item">
+          <div class="motivo-rank">06</div>
+          <div class="motivo-text">Concorrente: maiores velocidades</div>
+          <div class="motivo-count">100</div>
+        </div>
+        <div class="motivo-item">
+          <div class="motivo-rank">07</div>
+          <div class="motivo-text">Atitude do provedor de serviços</div>
+          <div class="motivo-count">94</div>
+        </div>
+        <div class="motivo-item">
+          <div class="motivo-rank">08</div>
+          <div class="motivo-text">Preço muito alto</div>
+          <div class="motivo-count">78</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Categorias de Churn</div>
+      <div class="chart-desc">Agrupamento dos motivos</div>
+      <canvas id="donutChurn" width="240" height="240"></canvas>
+      <div class="donut-legend" style="margin-top:20px;">
+        <div class="legend-item"><div class="legend-dot" style="background:#ff6b6b"></div><span class="legend-label">Concorrente</span><span class="legend-val">841</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffb347"></div><span class="legend-label">Insatisfação</span><span class="legend-val">321</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#b847ff"></div><span class="legend-label">Atitude</span><span class="legend-val">314</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#47c8ff"></div><span class="legend-label">Preço</span><span class="legend-val">211</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7a7a9a"></div><span class="legend-label">Outro</span><span class="legend-val">182</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 4: Perfil e Comportamento -->
+  <div class="section-label">04 — Perfil de Risco</div>
+  <div class="row-3">
+
+    <div class="chart-card">
+      <div class="chart-title">Churn por Faixa Etária</div>
+      <div class="chart-desc">Clientes mais velhos em maior risco</div>
+      <canvas id="barIdade" height="200"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Churn por Método de Pagamento</div>
+      <div class="chart-desc">Cheque indica menor comprometimento</div>
+      <div class="bar-list" style="margin-top:16px;">
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Cheque Enviado</span><span class="bar-value" style="color:var(--accent2)">36,9%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:36.9%;background:var(--accent2)"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Débito Automático</span><span class="bar-value" style="color:#ffb347">34,0%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:34%;background:#ffb347"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Cartão de Crédito</span><span class="bar-value" style="color:var(--accent)">14,5%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:14.5%;background:var(--accent)"></div></div>
+        </div>
+      </div>
+      <div class="callout blue" style="margin-top:16px;">
+        Cartão de crédito tem o <strong>menor churn</strong>. Considerar incentivos para migração deste método de pagamento.
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Tempo Médio de Contrato</div>
+      <div class="chart-desc">Quanto tempo dura o relacionamento?</div>
+      <div style="display:flex;flex-direction:column;gap:20px;margin-top:20px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:1px">PERMANECEU</div>
+          <div style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--accent);letter-spacing:-3px">41<span style="font-size:18px;color:var(--muted)"> meses</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:1px">CANCELOU</div>
+          <div style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--accent2);letter-spacing:-3px">18<span style="font-size:18px;color:var(--muted)"> meses</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:1px">INGRESSOU</div>
+          <div style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--accent3);letter-spacing:-3px">1,7<span style="font-size:18px;color:var(--muted)"> meses</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RECOMENDAÇÕES -->
+  <div class="section-label">05 — Recomendações Estratégicas</div>
+  <div class="row-2">
+    <div class="chart-card" style="animation-delay:1s;">
+      <div class="chart-title">🎯 Ações de Alta Prioridade</div>
+      <div class="chart-desc">Com maior impacto imediato na retenção</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div class="callout" style="margin:0;padding:14px 18px;">
+          <strong>1. Migração de contratos mensais →</strong> Criar incentivos agressivos para conversão em contratos anuais. Reduz churn de 45,8% → 10,7%.
+        </div>
+        <div class="callout red" style="margin:0;padding:14px 18px;">
+          <strong>2. Revisão urgente da Oferta E →</strong> Taxa de 52,9% é inaceitável. Reprojetar pricing, benefícios e posicionamento.
+        </div>
+        <div class="callout blue" style="margin:0;padding:14px 18px;">
+          <strong>3. Qualidade do suporte →</strong> 534 cancelamentos por "atitude" (3º maior motivo). Treinamento e NPS de suporte são essenciais.
+        </div>
+      </div>
+    </div>
+    <div class="chart-card" style="animation-delay:1.1s;">
+      <div class="chart-title">📊 Segmentos de Maior Risco</div>
+      <div class="chart-desc">Onde concentrar ação preventiva</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div class="callout" style="margin:0;padding:14px 18px;">
+          <strong>Clientes 61+ anos:</strong> Churn de 36,5% — o grupo mais vulnerável. Programa de atenção dedicada e ofertas de fidelidade sênior.
+        </div>
+        <div class="callout red" style="margin:0;padding:14px 18px;">
+          <strong>Fibra Ótica no início do contrato:</strong> Alta expectativa × possível entrega abaixo. Onboarding estruturado e checagem proativa nos primeiros 90 dias.
+        </div>
+        <div class="callout blue" style="margin:0;padding:14px 18px;">
+          <strong>Clientes novos (1,7 meses):</strong> Período crítico de abandono precoce. Jornada de ativação e engajamento nos primeiros 60 dias.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Dashboard de Análise de Churn &nbsp;·&nbsp; 7.043 clientes analisados &nbsp;·&nbsp; Dados limpos e tratados &nbsp;·&nbsp; 0 valores nulos após ETL
+</footer>
+
+<script>
+const COLORS = {
+  yellow: '#e8ff47',
+  red: '#ff6b6b',
+  blue: '#47c8ff',
+  purple: '#b847ff',
+  orange: '#ffb347',
+  muted: '#7a7a9a',
+  surface2: '#1c1c2a',
+  border: 'rgba(255,255,255,0.07)',
+  text: '#f0f0f8'
+};
+
+Chart.defaults.color = '#7a7a9a';
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 11;
+
+const gridOpts = {
+  color: 'rgba(255,255,255,0.05)',
+  drawBorder: false,
+};
+
+// 1. Donut Status
+new Chart(document.getElementById('donutStatus'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Permaneceu','Cancelou','Ingressou'],
+    datasets: [{
+      data: [4720, 1869, 454],
+      backgroundColor: [COLORS.yellow, COLORS.red, COLORS.blue],
+      borderColor: '#13131c',
+      borderWidth: 3,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    cutout: '70%',
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString('pt-BR')}` }
+    }},
+    animation: { animateRotate: true, duration: 1200 }
+  }
+});
+
+// 2. Bar Internet
+new Chart(document.getElementById('barInternet'), {
+  type: 'bar',
+  data: {
+    labels: ['Fibra Ótica','Cabo','DSL','Sem Internet'],
+    datasets: [{
+      label: 'Churn %',
+      data: [40.7, 25.7, 18.6, 7.4],
+      backgroundColor: [COLORS.red, COLORS.orange, COLORS.yellow, COLORS.muted],
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: gridOpts, ticks: { callback: v => v + '%' }, max: 55 },
+      y: { grid: { display: false } }
+    },
+    animation: { duration: 1000 }
+  }
+});
+
+// 3. Bar Oferta
+new Chart(document.getElementById('barOferta'), {
+  type: 'bar',
+  data: {
+    labels: ['Oferta E','Sem Oferta','Oferta D','Oferta C','Oferta B','Oferta A'],
+    datasets: [{
+      label: 'Churn %',
+      data: [52.9, 27.1, 26.7, 22.9, 12.3, 6.7],
+      backgroundColor: [COLORS.red, COLORS.orange, COLORS.orange, COLORS.blue, COLORS.yellow, COLORS.yellow],
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: gridOpts, ticks: { callback: v => v + '%' }, max: 65 },
+      y: { grid: { display: false } }
+    },
+    animation: { duration: 1000, delay: 200 }
+  }
+});
+
+// 4. Donut Churn Categories
+new Chart(document.getElementById('donutChurn'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Concorrente','Insatisfação','Atitude','Preço','Outro'],
+    datasets: [{
+      data: [841, 321, 314, 211, 182],
+      backgroundColor: [COLORS.red, COLORS.orange, COLORS.purple, COLORS.blue, COLORS.muted],
+      borderColor: '#13131c',
+      borderWidth: 3,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}` }
+    }},
+    animation: { animateRotate: true, duration: 1200, delay: 400 }
+  }
+});
+
+// 5. Bar Idade
+new Chart(document.getElementById('barIdade'), {
+  type: 'bar',
+  data: {
+    labels: ['19–30','31–40','41–50','51–60','61+'],
+    datasets: [{
+      label: 'Churn %',
+      data: [22.4, 23.5, 23.6, 24.7, 36.5],
+      backgroundColor: [COLORS.blue, COLORS.blue, COLORS.orange, COLORS.orange, COLORS.red],
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: gridOpts, ticks: { callback: v => v + '%' }, max: 45 }
+    },
+    animation: { duration: 1000, delay: 300 }
+  }
+});
+</script>
+</body>
+</html>
